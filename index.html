@@ -14,6 +14,10 @@
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;color:var(--ink);background:#fff;font:16px/1.7 Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:var(--accent)}
+.src{font-size:13px;font-weight:600;text-decoration:none;border-bottom:1px solid currentColor;white-space:nowrap}
+.src:hover{opacity:.75}
+.panel .src{display:inline-block;margin-top:10px}
+.cm+.srcs,.srcs{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 16px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -123,6 +127,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
         <p>akurasi pada 73 hari data uji</p>
         <div class="split" role="img" aria-label="317 hari hujan dan 48 hari tidak hujan"><span class="a">317 hujan</span><span class="b">48</span></div>
         <small>Dari 365 hari: 317 hujan, 48 tidak hujan. Ketimpangan ini memengaruhi hasil.</small>
+        <a class="src" data-repo="/blob/main/data/cuaca_medan_clean.csv" href="#">Cek di data bersih (kolom KELAS)</a>
       </div>
     </div>
   </div>
@@ -132,7 +137,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
   <div class="wrap">
     <p class="tag">Ukuran hasil</p>
     <h2>Seberapa baik modelnya?</h2>
-    <p class="muted">Ringkasan dari data uji. Hari hujan dikenali cukup baik, hari tidak hujan masih lemah.</p>
+    <p class="muted">Ringkasan dari data uji. Hari hujan dikenali cukup baik, hari tidak hujan masih lemah. <a class="src" data-repo="/blob/main/notebook/klasifikasi_hujan_decision_tree.ipynb" href="#">Cek di notebook</a> (cari "classification_report").</p>
     <div class="cards">
       <div class="card"><b class="v">72,6%</b><div class="t">Akurasi keseluruhan</div><div class="bar"><i style="width:72.6%"></i></div></div>
       <div class="card"><b class="v">78%</b><div class="t">Recall hari hujan</div><div class="bar"><i style="width:78%"></i></div></div>
@@ -181,7 +186,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
         <tr><td>WS10M</td><td>Kecepatan angin (m/s)</td></tr>
       </table></div>
     </div>
-    <p style="margin-top:18px"><a data-repo="/tree/main/data" href="#">Lihat data asli dan data bersih di GitHub</a></p>
+    <p class="srcs" style="margin-top:18px"><a class="src" data-repo="/blob/main/data/raw/POWER_Point_Daily_20251201_20261130_003d59N_098d67E_LST.csv" href="#">Buka data asli NASA POWER (CSV)</a><a class="src" data-repo="/blob/main/data/cuaca_medan_clean.csv" href="#">Buka data bersih (CSV)</a><a class="src" data-repo="/tree/main/data" href="#">Lihat folder data</a></p>
   </div>
 </section>
 
@@ -198,6 +203,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
       <li><b>Evaluasi</b><span>Akurasi, precision, recall, confusion matrix.</span></li>
     </ol>
     <p class="muted" style="margin-top:18px">Bobot kelas seimbang dipakai karena hari tidak hujan jauh lebih sedikit. Tanpa itu, model cenderung menebak "hujan" terus.</p>
+    <p style="margin-top:6px"><a class="src" data-repo="/blob/main/notebook/klasifikasi_hujan_decision_tree.ipynb" href="#">Lihat kode tiap langkah di notebook</a></p>
   </div>
 </section>
 
@@ -210,6 +216,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
       <div>
         <h3>Confusion matrix</h3>
         <p class="muted" style="margin:0">Baris adalah kenyataan, kolom adalah tebakan model. Kotak berwarna berarti tebakan benar.</p>
+        <p class="srcs" style="margin:8px 0 0"><a class="src" data-repo="/blob/main/images/confusion_matrix.png" href="#">Buka gambar aslinya</a><a class="src" data-repo="/blob/main/notebook/klasifikasi_hujan_decision_tree.ipynb" href="#">Cek di notebook</a></p>
         <div class="cm" role="table" aria-label="Confusion matrix">
           <div class="h"></div><div class="h">Ditebak hujan</div><div class="h">Ditebak tidak hujan</div>
           <div class="h">Sebenarnya hujan</div><div class="ok"><span class="n">49</span>benar</div><div class="no"><span class="n">14</span>salah</div>
@@ -223,13 +230,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
           <tr><td>Hujan</td><td>0,89</td><td>0,78</td><td>0,83</td><td>63</td></tr>
           <tr><td>Tidak hujan</td><td>0,22</td><td>0,40</td><td>0,29</td><td>10</td></tr>
         </table></div>
-        <p class="muted" style="margin-top:12px;font-size:14px">Recall: dari hari yang sebenarnya hujan, berapa yang terkenali. Precision: dari tebakan "hujan", berapa yang benar.</p>
+        <p class="muted" style="margin-top:12px;font-size:14px">Recall: dari hari yang sebenarnya hujan, berapa yang terkenali. Precision: dari tebakan "hujan", berapa yang benar. <a class="src" data-repo="/blob/main/notebook/klasifikasi_hujan_decision_tree.ipynb" href="#">Cek di notebook</a></p>
       </div>
     </div>
     <div class="res">
       <div>
         <h3>Faktor yang paling berpengaruh</h3>
-        <p class="muted" style="margin:0">Seberapa besar tiap fitur dipakai pohon untuk memutuskan. Totalnya 100%.</p>
+        <p class="muted" style="margin:0">Seberapa besar tiap fitur dipakai pohon untuk memutuskan. Totalnya 100%. <a class="src" data-repo="/blob/main/notebook/klasifikasi_hujan_decision_tree.ipynb" href="#">Cek di notebook</a> (cari "feature_importances_").</p>
         <div class="imp">
           <div><span>T2M_MIN</span><span class="bar"><i style="width:48.2%"></i></span><span>48,2%</span></div>
           <div><span>RH2M</span><span class="bar"><i style="width:23.2%"></i></span><span>23,2%</span></div>
@@ -241,7 +248,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
       </div>
       <div>
         <h3>Pohon keputusan</h3>
-        <p class="muted" style="margin:0">Setiap kotak adalah satu aturan pemisah, dibuat langsung dari model.</p>
+        <p class="muted" style="margin:0">Setiap kotak adalah satu aturan pemisah, dibuat langsung dari model. <a class="src" data-repo="/blob/main/images/pohon_keputusan.png" href="#">Buka gambar aslinya</a></p>
         <img class="tree" src="images/pohon_keputusan.png" alt="Pohon keputusan hasil pelatihan model Decision Tree" loading="lazy">
       </div>
     </div>
@@ -271,6 +278,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
     <div class="proj">
       <a data-repo="/blob/main/notebook/klasifikasi_hujan_decision_tree.ipynb" href="#"><b>Notebook</b><span>Kode lengkap beserta hasil tiap langkah</span></a>
       <a data-repo="/tree/main/data/raw" href="#"><b>Data asli</b><span>CSV dari NASA POWER, tidak diubah</span></a>
+      <a data-repo="/tree/main/images" href="#"><b>Gambar hasil</b><span>Pohon keputusan dan confusion matrix</span></a>
       <a data-repo="/tree/main/data" href="#"><b>Data bersih</b><span>Hasil cleaning dengan kolom kelas</span></a>
       <a data-repo="/tree/main/laporan" href="#"><b>Laporan</b><span>Laporan tugas besar</span></a>
     </div>
