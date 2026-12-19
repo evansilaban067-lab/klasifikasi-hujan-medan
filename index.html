@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasifikasi Hujan Harian di Kota Medan | Evan</title>
+<meta name="description" content="Portofolio tugas besar Data Mining: klasifikasi hujan harian di Kota Medan dengan Decision Tree menggunakan data NASA POWER.">
+<style>
+:root{--bg:#f6f8f7;--surface:#fff;--ink:#14231f;--muted:#566a64;--line:#d8e2de;--green:#1f8f5f;--green-soft:#e3f3ec;--rain:#2f7fb8;--dry:#d98b1c;--hero:#0f1d1a;--hero-ink:#eaf3ef}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1513;--surface:#142320;--ink:#e6f0ec;--muted:#9bb2aa;--line:#24382f;--green:#4fc58c;--green-soft:#173529;--rain:#5aa9d6;--dry:#e8a43a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--green)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+header.nav{position:sticky;top:0;z-index:5;background:var(--hero);color:var(--hero-ink);border-bottom:1px solid #1f3a33}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:16px}
+.brand{font-weight:700;text-decoration:none;color:var(--hero-ink)}
+.nav nav{display:flex;gap:18px;overflow-x:auto}
+.nav nav a{color:#b9d0c7;text-decoration:none;font-size:15px;white-space:nowrap}
+.nav nav a:hover{color:#fff}
+.btn{display:inline-block;padding:10px 20px;border-radius:8px;font-weight:600;text-decoration:none;border:2px solid var(--green);background:var(--green);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.hero{background:var(--hero);color:var(--hero-ink);padding:64px 0 56px}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;margin:0 0 16px;max-width:18ch;letter-spacing:-.02em}
+.hero p.lead{max-width:60ch;color:#b9d0c7;margin:0 0 28px}
+.hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:44px}
+.hero .btn.ghost{color:var(--hero-ink)}
+.split{margin:0;max-width:760px}
+.split .bar{display:flex;height:44px;border-radius:8px;overflow:hidden;gap:3px}
+.split .bar span{display:flex;align-items:center;padding-left:12px;font-weight:700;color:#06120e}
+.split .hujan{width:86.85%;background:#5aa9d6}
+.split .kering{width:13.15%;background:#e8a43a;padding-left:6px;min-width:0}
+.split figcaption{color:#b9d0c7;font-size:15px;margin-top:10px}
+.stats{display:flex;flex-wrap:wrap;gap:36px;margin-top:32px}
+.stats b{display:block;font-size:2rem;line-height:1.1}
+.stats span{color:#b9d0c7;font-size:15px}
+section{padding:60px 0}
+section.alt{background:var(--green-soft)}
+h2{font-size:1.9rem;line-height:1.2;margin:0 0 14px;letter-spacing:-.01em}
+h3{font-size:1.1rem;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.muted{color:var(--muted)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:16px}
+th{font-weight:600;color:var(--muted)}
+.scroll{overflow-x:auto}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));counter-reset:s}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:14px;margin-bottom:8px}
+.steps b{display:block}
+.steps span{font-size:15px;color:var(--muted)}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;max-width:460px;text-align:center;font-size:15px}
+.cm div{padding:14px 8px;border-radius:8px}
+.cm .h{color:var(--muted);font-weight:600;background:none;padding:6px}
+.cm .ok{background:var(--green);color:#fff}
+.cm .bad{background:var(--surface);border:1px solid var(--line)}
+.cm .n{display:block;font-size:1.8rem;font-weight:700;line-height:1.1}
+.bars{display:grid;gap:10px;max-width:560px}
+.bars div{display:grid;grid-template-columns:84px 1fr 52px;align-items:center;gap:10px;font-size:15px}
+.bars i{display:block;height:14px;border-radius:7px;background:var(--green)}
+.bars .track{background:var(--line);border-radius:7px}
+img.pohon{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.note{border-left:4px solid var(--dry);padding:4px 0 4px 16px;margin:18px 0;max-width:68ch}
+.links{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.links a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;text-decoration:none;color:var(--ink)}
+.links a:hover{border-color:var(--green)}
+.links b{display:block;color:var(--green)}
+.links span{font-size:15px;color:var(--muted)}
+footer{background:var(--hero);color:#b9d0c7;padding:32px 0;font-size:15px}
+footer a{color:#cfe5db}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#atas">Evan</a>
+    <nav aria-label="Navigasi halaman">
+      <a href="#tentang">Tentang</a><a href="#data">Data</a><a href="#metode">Metode</a><a href="#hasil">Hasil</a><a href="#kesimpulan">Kesimpulan</a><a href="#bukti">Bukti</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="atas">
+  <div class="wrap">
+    <p class="lead" style="margin-bottom:10px">Tugas besar Data Mining</p>
+    <h1>Klasifikasi Hujan Harian di Kota Medan dengan Decision Tree</h1>
+    <p class="lead">Model ini menentukan apakah suatu hari hujan atau tidak, dari suhu, kelembapan, tekanan udara, dan kecepatan angin pada hari yang sama. Datanya dari NASA POWER, 365 hari di Medan.</p>
+    <div class="actions">
+      <a class="btn" href="#hasil">Lihat hasil</a>
+      <a class="btn ghost" data-repo="" href="#">Buka di GitHub</a>
+    </div>
+    <figure class="split">
+      <div class="bar" role="img" aria-label="317 hari hujan dan 48 hari tidak hujan dari 365 hari">
+        <span class="hujan">317 hari hujan</span><span class="kering">48</span>
+      </div>
+      <figcaption>Satu tahun data: 317 hari hujan dan 48 hari tidak hujan. Ketimpangan ini memengaruhi hasil model.</figcaption>
+    </figure>
+    <div class="stats">
+      <div><b>365</b><span>hari data</span></div>
+      <div><b>72,6%</b><span>akurasi pada data uji</span></div>
+      <div><b>6</b><span>fitur cuaca</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="tentang">
+  <div class="wrap">
+    <h2>Tentang penelitian</h2>
+    <p>Hujan memengaruhi aktivitas sehari-hari. Penelitian ini mencari tahu seberapa baik data cuaca harian dapat dipakai untuk mengenali hari hujan di Kota Medan.</p>
+    <p><b>Perlu diketahui:</b> ini klasifikasi, bukan prediksi. Model memakai cuaca hari itu untuk menentukan kelas hari itu, dan tidak meramal hari esok.</p>
+    <div class="grid" style="margin-top:20px">
+      <div class="box"><h3>Tujuan 1</h3><p class="muted" style="margin:0">Membangun model klasifikasi hujan harian dengan algoritma Decision Tree.</p></div>
+      <div class="box"><h3>Tujuan 2</h3><p class="muted" style="margin:0">Mengukur seberapa baik model membedakan hari hujan dan hari tidak hujan.</p></div>
+      <div class="box"><h3>Tujuan 3</h3><p class="muted" style="margin:0">Mengetahui faktor cuaca yang paling berpengaruh terhadap hujan.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="data" class="alt">
+  <div class="wrap">
+    <h2>Data yang dipakai</h2>
+    <p>Data diunduh langsung dari NASA POWER, tanpa data buatan AI dan tanpa data dummy. Nilainya berasal dari model cuaca satelit (MERRA-2), bukan dari alat ukur stasiun.</p>
+    <div class="grid">
+      <div class="box scroll">
+        <table>
+          <tr><th>Sumber</th><td>NASA POWER, data harian</td></tr>
+          <tr><th>Lokasi</th><td>Kota Medan (lintang 3,59; bujur 98,67)</td></tr>
+          <tr><th>Periode</th><td>1 Desember 2025 sampai 30 November 2026</td></tr>
+          <tr><th>Jumlah data</th><td>365 baris, tanpa data kosong atau ganda</td></tr>
+          <tr><th>Target</th><td>Hujan jika curah hujan 0,5 mm atau lebih, selain itu Tidak Hujan</td></tr>
+        </table>
+      </div>
+      <div class="box scroll">
+        <table>
+          <tr><th>Fitur</th><th>Arti</th></tr>
+          <tr><td>T2M</td><td>Suhu rata-rata (°C)</td></tr>
+          <tr><td>T2M_MAX</td><td>Suhu maksimum (°C)</td></tr>
+          <tr><td>T2M_MIN</td><td>Suhu minimum (°C)</td></tr>
+          <tr><td>RH2M</td><td>Kelembapan (%)</td></tr>
+          <tr><td>PS</td><td>Tekanan udara (kPa)</td></tr>
+          <tr><td>WS10M</td><td>Kecepatan angin (m/s)</td></tr>
+        </table>
+      </div>
+    </div>
+    <p style="margin-top:16px"><a data-repo="/tree/main/data" href="#">Lihat data asli dan data bersih di GitHub</a></p>
+  </div>
+</section>
+
+<section id="metode">
+  <div class="wrap">
+    <h2>Cara pengerjaan</h2>
+    <ol class="steps">
+      <li><b>Ambil data</b><span>Unduh CSV harian dari NASA POWER.</span></li>
+      <li><b>Cleaning</b><span>Cek data kosong (-999) dan ganda. Hasilnya bersih.</span></li>
+      <li><b>Beri label</b><span>Hujan jika curah hujan 0,5 mm atau lebih.</span></li>
+      <li><b>Bagi data</b><span>80% latih (292 hari), 20% uji (73 hari).</span></li>
+      <li><b>Latih model</b><span>Decision Tree, kedalaman 4, bobot kelas seimbang.</span></li>
+      <li><b>Evaluasi</b><span>Akurasi, precision, recall, dan confusion matrix.</span></li>
+    </ol>
+    <p class="muted" style="margin-top:16px">Bobot kelas seimbang dipakai karena hari tidak hujan jauh lebih sedikit. Tanpa itu, model cenderung menebak "hujan" terus.</p>
+  </div>
+</section>
+
+<section id="hasil" class="alt">
+  <div class="wrap">
+    <h2>Hasil</h2>
+    <p>Pada 73 hari data uji, model menebak benar 53 hari, jadi akurasinya <b>72,6%</b>.</p>
+
+    <h3 style="margin-top:28px">Confusion matrix</h3>
+    <p class="muted">Baris adalah kenyataan, kolom adalah tebakan model. Kotak hijau berarti tebakan benar.</p>
+    <div class="cm" role="table" aria-label="Confusion matrix">
+      <div class="h"></div><div class="h">Ditebak Hujan</div><div class="h">Ditebak Tidak Hujan</div>
+      <div class="h">Sebenarnya Hujan</div><div class="ok"><span class="n">49</span>benar</div><div class="bad"><span class="n">14</span>salah</div>
+      <div class="h">Sebenarnya Tidak Hujan</div><div class="bad"><span class="n">6</span>salah</div><div class="ok"><span class="n">4</span>benar</div>
+    </div>
+
+    <h3 style="margin-top:32px">Ketepatan per kelas</h3>
+    <div class="box scroll" style="max-width:640px">
+      <table>
+        <tr><th>Kelas</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>Hari uji</th></tr>
+        <tr><td>Hujan</td><td>0,89</td><td>0,78</td><td>0,83</td><td>63</td></tr>
+        <tr><td>Tidak Hujan</td><td>0,22</td><td>0,40</td><td>0,29</td><td>10</td></tr>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:12px">Recall: dari semua hari yang sebenarnya hujan, berapa yang terkenali. Precision: dari semua tebakan "hujan", berapa yang benar.</p>
+
+    <h3 style="margin-top:32px">Faktor yang paling berpengaruh</h3>
+    <p class="muted">Seberapa besar tiap fitur dipakai pohon untuk memutuskan. Total semua fitur adalah 100%.</p>
+    <div class="bars">
+      <div><span>T2M_MIN</span><span class="track"><i style="width:48.2%"></i></span><span>48,2%</span></div>
+      <div><span>RH2M</span><span class="track"><i style="width:23.2%"></i></span><span>23,2%</span></div>
+      <div><span>T2M_MAX</span><span class="track"><i style="width:14.6%"></i></span><span>14,6%</span></div>
+      <div><span>WS10M</span><span class="track"><i style="width:7.8%"></i></span><span>7,8%</span></div>
+      <div><span>PS</span><span class="track"><i style="width:3.4%"></i></span><span>3,4%</span></div>
+      <div><span>T2M</span><span class="track"><i style="width:2.8%"></i></span><span>2,8%</span></div>
+    </div>
+
+    <h3 style="margin-top:32px">Pohon keputusan</h3>
+    <p class="muted">Setiap kotak adalah satu aturan pemisah. Gambar ini dibuat langsung dari model.</p>
+    <img class="pohon" src="images/pohon_keputusan.png" alt="Pohon keputusan hasil pelatihan model Decision Tree" loading="lazy">
+  </div>
+</section>
+
+<section id="kesimpulan">
+  <div class="wrap">
+    <h2>Kesimpulan dan keterbatasan</h2>
+    <p>Model Decision Tree mengenali hari hujan dengan cukup baik (recall 78%), tetapi lemah mengenali hari tidak hujan (recall 40%). Suhu minimum dan kelembapan adalah dua faktor yang paling menentukan.</p>
+    <div class="note">
+      <h3>Hal yang membatasi hasil ini</h3>
+      <ul>
+        <li>Hanya 48 hari tidak hujan, dan 10 di antaranya ada di data uji. Satu tebakan saja mengubah angka cukup besar.</li>
+        <li>Data hanya satu tahun dan satu titik di Medan.</li>
+        <li>Data berasal dari model satelit NASA, bukan alat ukur stasiun.</li>
+        <li>Model mengenali hujan dari cuaca hari yang sama dan tidak bisa meramal hari esok.</li>
+      </ul>
+    </div>
+    <p>Langkah lanjutan yang masuk akal: memakai data beberapa tahun dan mencoba algoritma lain, misalnya Random Forest.</p>
+  </div>
+</section>
+
+<section id="bukti" class="alt">
+  <div class="wrap">
+    <h2>Telusuri buktinya</h2>
+    <p>Semua yang tampil di halaman ini bisa dicek ulang di repository GitHub.</p>
+    <div class="links">
+      <a data-repo="/blob/main/notebook/klasifikasi_hujan_decision_tree.ipynb" href="#"><b>Notebook</b><span>Kode lengkap beserta hasil tiap langkah</span></a>
+      <a data-repo="/tree/main/data/raw" href="#"><b>Data asli</b><span>CSV dari NASA POWER, tidak diubah</span></a>
+      <a data-repo="/tree/main/data" href="#"><b>Data bersih</b><span>Hasil cleaning dengan kolom kelas</span></a>
+      <a data-repo="/tree/main/laporan" href="#"><b>Laporan</b><span>Laporan tugas besar</span></a>
+      <a data-repo="" href="#"><b>Repository</b><span>Seluruh isi proyek</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0 0 6px">Evan, mahasiswa Ilmu Komputer. Tugas besar Data Mining, 2026.</p>
+    <p style="margin:0">Sumber data: <a href="https://power.larc.nasa.gov/" rel="noopener">NASA POWER</a>. Hasil ini untuk keperluan belajar dan bukan prakiraan cuaca resmi.</p>
+  </div>
+</footer>
+
+<script>
+// Ganti USERNAME dengan nama akun GitHub kamu, hanya di sini.
+var REPO = "https://github.com/evansilaban067-lab/klasifikasi-hujan-medan";
+document.querySelectorAll("[data-repo]").forEach(function (a) {
+  a.href = REPO + a.getAttribute("data-repo");
+  a.target = "_blank";
+  a.rel = "noopener";
+});
+</script>
+</body>
+</html>
